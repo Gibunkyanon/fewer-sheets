@@ -1,0 +1,37 @@
+{
+ "id": "/fewer-sheets/app/",
+ "name": "Fewer Sheets",
+ "short_name": "Fewer Sheets",
+ "description": "Type in your parts and sheets, and get a cutting layout that wastes as little as possible, with every cut in order.",
+ "lang": "en",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#eef1f2",
+ "theme_color": "#22282d",
+ "categories": [
+  "productivity",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src 'self' blob:; manifest-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Fewer Sheets</title><meta name="description" content="Type in your parts and sheets, and get a cutting layout that wastes as little as possible, with the cuts in order. Runs on your own computer.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#22282d">
+<style>:root{--ink:#22282d;--soft:#66717a;--line:#d3d9dc;--bench:#eef1f2;--paper:#fff;--tape:#1f5f9e;--tape2:#e3edf6;--red:#ac2a1f;--ply:#ecdfc2;
+--din:"Bahnschrift","DIN Alternate","DIN Next","Roboto Condensed","Segoe UI",system-ui,sans-serif;--txt:"Segoe UI",-apple-system,"Helvetica Neue",Roboto,system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bench);color:var(--ink);font:15px/1.45 var(--txt)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tape);outline-offset:1px}
+.top{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:12px 22px;background:var(--ink);color:#fff}
+.top h1{font:600 23px/1 var(--din);margin:0 8px 0 0}.top input#job{background:#363e45;border:1px solid #56616a;border-radius:3px;color:#fff;padding:6px 10px;width:230px}.top input::placeholder{color:#a9b3ba}
+.top .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.top button{background:none;border:1px solid #6b767f;color:#fff;border-radius:3px;padding:6px 12px}.top button:hover{background:#3b444b}
+.cols{display:grid;grid-template-columns:minmax(450px,600px) minmax(0,1fr);align-items:start}
+.in{padding:20px 22px 90px;background:var(--paper);border-right:1px solid var(--line);min-height:calc(100vh - 56px)}.out{padding:20px 26px 90px;min-width:0}
+h2{font:600 19px/1.2 var(--din);margin:0 0 10px}h3{font:600 17px/1.25 var(--din);margin:0}.in section{margin-bottom:30px}
+.hint{color:var(--soft);font-size:13.5px;margin:0 0 10px;max-width:62ch}
+.set{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.set label,.f{display:block;font-size:13.5px;color:var(--soft)}.set input,.set select{margin-top:3px;width:100%}
+.seg{display:flex;margin-top:3px}.seg button{flex:1;background:#fff;border:1px solid #aeb7bd;padding:7px 8px;white-space:nowrap}.seg button+button{border-left:0}.seg button:first-child{border-radius:3px 0 0 3px}.seg button:last-child{border-radius:0 3px 3px 0}.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+input:not([type=checkbox]),select,textarea{border:1px solid #aeb7bd;border-radius:3px;background:#fff;padding:7px 8px;min-width:0}
+table{border-collapse:collapse;width:100%}th{font:400 13px/1.2 var(--txt);color:var(--soft);text-align:left;padding:0 4px 5px 1px;vertical-align:bottom}td{padding:0 4px 5px 0;vertical-align:top}td:last-child,th:last-child{padding-right:0}
+td input:not([type=checkbox]),td select{width:100%}td.c{text-align:center;padding-top:8px}td input[type=checkbox]{width:18px;height:18px;accent-color:var(--tape)}
+input.bad{border-color:var(--red);background:#fdf1ef}.err{color:var(--red);font-size:13px;margin:0 0 8px}
+.x{border:0;background:none;color:var(--soft);padding:6px 5px;font-size:17px;line-height:1.1;border-radius:3px}.x:hover{color:var(--red)}
+.mat{border:1px solid var(--line);border-left:5px solid var(--ply);border-radius:3px;padding:12px;margin-bottom:12px}.mat .hd{display:flex;gap:8px;margin-bottom:10px}.mat .hd input{flex:1;font-weight:600}
+.mat[data-kind=board]{border-left-color:#b9a27c}.left td:first-child{position:relative}.tag{font-size:12.5px;color:var(--tape);white-space:nowrap}
+.ln{background:none;border:0;color:var(--tape);padding:5px 10px 5px 0;text-align:left}.ln:hover{text-decoration:underline}
+.go{position:sticky;bottom:0;margin:0 -22px;padding:14px 22px;background:var(--paper);border-top:1px solid var(--line);display:flex;gap:14px;align-items:center}
+.main{background:var(--tape);border:1px solid var(--tape);color:#fff;font:600 17px/1 var(--din);padding:13px 22px;border-radius:3px}.main:hover{background:#184e84}.main:disabled{background:#8fa9c0;border-color:#8fa9c0;cursor:default}
+.sec{background:#fff;border:1px solid #aeb7bd;border-radius:3px;padding:7px 13px}.sec:hover{border-color:var(--ink)}
+.big{display:flex;align-items:flex-end;gap:8px 34px;flex-wrap:wrap;margin-bottom:6px}.buy{font:600 30px/1.15 var(--din);margin:0}.acts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 24px}
+.stats{display:flex;gap:4px 26px;flex-wrap:wrap;color:var(--soft);margin:0 0 4px}.stats b{color:var(--ink);font-weight:600}
+.stale{opacity:.45}.note{background:var(--tape2);border-left:4px solid var(--tape);padding:10px 14px;margin:0 0 18px;max-width:75ch}.warn{background:#fbeae7;border-left:4px solid var(--red);padding:10px 14px;margin:0 0 18px;max-width:75ch}.warn p,.note p{margin:0}
+.sheet{background:var(--paper);border:1px solid var(--line);padding:16px 18px;margin-bottom:18px}.sheet .hd{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}.sheet .hd .r{margin-left:auto}.sheet .hd span{color:var(--soft)}
+.sheet svg{display:block;width:100%;height:auto}.sheet details{margin-top:10px}.sheet summary{cursor:pointer;color:var(--tape)}
+.cuts{columns:2;column-gap:30px;margin:8px 0 0;padding:0;list-style:none;font-size:14px}.cuts li{break-inside:avoid;display:grid;grid-template-columns:26px 1fr;padding:4px 0;border-bottom:1px solid #e6eaec}.cuts b{font-weight:600}.cuts i{font-style:normal;color:var(--soft);display:block;font-size:12.5px}.cuts .n{color:var(--tape);font:600 14px/1.5 var(--din)}
+.offs{color:var(--soft);margin:10px 0 0;font-size:14px}.mt{margin:30px 0 14px}.mt:first-child{margin-top:0}
+.bar{height:5px;background:var(--line);margin-top:8px;overflow:hidden;max-width:420px}.bar i{display:block;height:100%;background:var(--tape);width:0;transition:width .25s linear}
+dialog{border:0;border-radius:4px;padding:22px 24px;width:min(620px,94vw);box-shadow:0 12px 50px rgba(0,0,0,.35)}dialog::backdrop{background:rgba(25,32,38,.5)}dialog h2{margin-bottom:8px}dialog textarea{width:100%;height:200px;font-family:var(--txt);white-space:pre;overflow:auto}dialog .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}dialog p{margin:0 0 10px}
+.free{border-top:1px solid var(--line);padding-top:14px;margin-top:26px;color:var(--soft)}.free a{color:var(--tape)}
+#print{display:none}
+@media(max-width:1020px){.cols{grid-template-columns:minmax(0,1fr)}.in{border-right:0;border-bottom:1px solid var(--line);min-height:0;padding-bottom:0}.go{position:static}}
+@media(max-width:560px){.in,.out{padding-left:14px;padding-right:14px}.go{margin:0 -14px;padding:14px}.set{grid-template-columns:1fr 1fr}.cuts{columns:1}.top{padding:12px 14px}.top input{width:100%}.top .r{margin-left:0}.buy{font-size:25px}td,th{padding-right:3px}.in input:not([type=checkbox]),.in select{padding:7px 5px}.top button,.sec{padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media print{body{background:#fff;font-size:11pt}.top,.cols,dialog{display:none!important}#print{display:block}.pg{break-after:page;padding:0}.pg:last-child{break-after:auto}.pg h2{font-size:15pt;margin:0 0 2pt}.pg .m{color:#444;margin:0 0 9pt;font-size:10pt}.pg svg{width:100%;height:auto;max-height:5.2in;display:block}.pg .cuts{font-size:9.5pt;columns:3;column-gap:16pt}.pg .cuts li{padding:2pt 0;grid-template-columns:18pt 1fr}.pg .cuts i{font-size:8pt}.pg .offs{font-size:9.5pt}
+.pl{font-size:10pt}.pl td,.pl th{border-bottom:1px solid #bbb;padding:4pt 6pt 4pt 0}.lab{display:grid;break-after:page}.lab:last-child{break-after:auto}.lab div{overflow:hidden;padding:5pt 8pt;font-size:8pt;line-height:1.25}.lab b{display:block;font:600 12pt/1.15 var(--din);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lab em{font-style:normal;font-size:10pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style><style id="page"></style></head>
+<body><header class="top" id="top"></header><main class="cols"><div class="in" id="in"></div><div class="out" id="out"></div></main><dialog id="dlg"></dialog><div id="print"></div><input type="file" id="file" accept=".json" hidden aria-label="Open a saved job">
+<script id="engine">// Fewer Sheets, the cutting math. Pure functions, no page needed. Lengths are whole numbers: 8000 to the millimetre, so 1/64 inch is exact.
+// Every layout is a tree of edge-to-edge cuts. The search takes parts out, puts them back better, and keeps what helps.
+(function(root){
+'use strict';
+const MM=8000, EPS=4;
+function rng(seed){let a=seed>>>0||1;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// nodes: {t:0 leftover | 1 part | 2 cut, w,h, o:0 children side by side | 1 children stacked, c:[...], k:part type, r:turned}. Sizes include one blade width.
+const leaf=(w,h)=>({t:0,w,h});
+const clone=n=>n.t===2?{t:2,w:n.w,h:n.h,o:n.o,c:n.c.map(clone)}:n.t===1?{t:1,w:n.w,h:n.h,k:n.k,r:n.r}:{t:0,w:n.w,h:n.h};
+
+function solve(job,opt){
+  opt=opt||{}; const K=job.kerf, T=job.trim||0, rand=rng(opt.seed||7), now=opt.now||(()=>Date.now()), t0=now(), limit=opt.ms||1500, maxIter=opt.iters||Infinity;
+  const easy=job.style==='easy', maxDepth=easy?3:99;
+  const P=job.parts.map(p=>({w:p.w+K,h:p.h+K,n:p.qty,turn:!!p.turn&&p.w!==p.h,a:(p.w+K)/MM*(p.h+K)/MM,l:Math.max(p.w,p.h)}));
+  const S=job.sheets.map((s,i)=>{const w=s.w-2*T+K+EPS,h=(s.line?s.h:s.h-2*T)+K+EPS;return{i,w,h,n:s.qty==null?Infinity:s.qty,cost:s.cost>0?s.cost:0,a:w/MM*h/MM,line:!!s.line}}).filter(s=>s.w>K&&s.h>K&&s.n>0);
+  const fits=(p,s)=>(p.w<=s.w&&p.h<=s.h)||(p.turn&&p.h<=s.w&&p.w<=s.h);
+  const never=[]; P.forEach((p,k)=>{if(p.n>0&&!S.some(s=>fits(p,s))){never.push({part:k,qty:p.n});p.n=0}});
+  const total=P.reduce((t,p)=>t+p.n,0), unit=S.length?Math.min(...S.map(s=>s.cost||s.a)):1;
+  const costOf=s=>s.cost||s.a; let iters=0; const stats={};
+  if(!total) return finish([],P.map(()=>0));
+  let tidying=false; // hunting for fewer sheets values leftovers one way, tidying at the end favours one big useful leftover
+  const whole=Math.pow(Math.max(...S.map(s=>s.a),1),1.35);
+  const val=(w,h)=>{const a=Math.max(0,w-K)/MM,b=Math.max(0,h-K)/MM;return a*b<=0?0:tidying?Math.pow(a*b,1.35)*(Math.min(a,b)>50?1:.6):Math.pow(a*b,1.15)};
+
+  // a layout: {s:sheet type, root, L:[{leaf,parent,depth}]}
+  function leaves(lay){const L=[];(function go(n,p,d){if(n.t===0)L.push({n,p,d});else if(n.t===2)for(const c of n.c)go(c,n,d+1)})(lay.root,null,0);lay.L=L;lay.z=null;return lay}
+  const fresh=s=>leaves({s,root:leaf(s.w,s.h)});
+  const own=lay=>leaves({s:lay.s,root:clone(lay.root)});
+
+  // try every way to put part k in a layout's leftovers. returns the best {c,li,r,way}
+  function best(lay,k,out,li0){
+    const p=P[k], L=lay.L, Z=tidying?settings(lay):null;
+    for(let i=0;i<L.length;i++){ const {n,p:par,d}=L[i];
+      for(let r=0;r<(p.turn?2:1);r++){ const w=r?p.h:p.w,h=r?p.w:p.h; if(w>n.w||h>n.h) continue; if(rand()<.012) continue;
+        const v0=val(n.w,n.h); let dw=n.w-w,dh=n.h-h; if(dw<=EPS)dw=0; if(dh<=EPS)dh=0; // a gap the size of the rounding allowance is no gap
+        // way 0: first cut across (side by side), way 1: first cut along (stacked)
+        for(let way=0;way<2;way++){ if(dw===0&&way===0&&dh>0) continue; if(dh===0&&way===1&&dw>0) continue; if(dw===0&&dh===0&&way) continue;
+          // depth check
+          const splice=par&&par.o===way; let depth=splice?d:d+1; if(dw===0&&dh===0) depth=d; const two=dw>0&&dh>0; if(two) depth++;
+          if(depth>maxDepth) continue; if(easy&&!par&&way===0&&!(dw===0&&dh===0)&&!lay.s.line) { if(!(dh===0)) continue; }
+          const v=way===0?val(dw,n.h)+(two?val(w,dh):0):val(n.w,dh)+(two?val(dw,h):0);
+          let c=v0-v; if(Z){c/=whole;if(dw>0)c+=CUT+(Z.has(setKey(w,0))?0:SET);if(dh>0)c+=CUT+(Z.has(setKey(h,1))?0:SET)}
+          if(c<out.c){out.c=c;out.lay=lay;out.i=i;out.r=r;out.way=way;out.k=k}
+        }
+      }
+    }
+    return out;
+  }
+  function put(o){
+    const lay=o.lay,{n,p:par,d}=lay.L[o.i],p=P[o.k],w0=o.r?p.h:p.w,h0=o.r?p.w:p.h,w=n.w-w0<=EPS?n.w:w0,h=n.h-h0<=EPS?n.h:h0,dw=n.w-w,dh=n.h-h; const item={t:1,w,h,k:o.k,r:o.r}; let kids;
+    if(dw===0&&dh===0) kids=[item];
+    else if(o.way===0){const sub=dh>0?{t:2,w,h:n.h,o:1,c:[item,leaf(w,dh)]}:item;kids=dw>0?[sub,leaf(dw,n.h)]:[sub]}
+    else{const sub=dw>0?{t:2,w:n.w,h,o:0,c:[item,leaf(dw,h)]}:item;kids=dh>0?[sub,leaf(n.w,dh)]:[sub]}
+    if(par&&(par.o===o.way||kids.length===1)){const at=par.c.indexOf(n);
+      if(kids.length===1&&kids[0].t===2&&kids[0].o===par.o) par.c.splice(at,1,...kids[0].c); else par.c.splice(at,1,...kids)}
+    else{const node=kids.length===1?kids[0]:{t:2,w:n.w,h:n.h,o:o.way,c:kids}; if(par) par.c[par.c.indexOf(n)]=node; else lay.root=node}
+    leaves(lay);
+  }
+  // take one node out of a layout and tidy the tree
+  function pull(lay,left){
+    const N=[];(function go(n,p,g){if(n.t){N.push({n,p,g})} if(n.t===2)for(const c of n.c)go(c,n,p)})(lay.root,null,null); if(!N.length) return 0;
+    const {n}=N[N.length*rand()|0]; let cnt=0;(function count(x){if(x.t===1){left[x.k]++;cnt++}else if(x.t===2)x.c.forEach(count)})(n);
+    (function wipe(x,par){ if(x===n){x.t=0;delete x.c;delete x.k;return true} if(x.t===2)for(const c of x.c)if(wipe(c,x))return true; return false})(lay.root,null);
+    lay.root=tidy(lay.root,true); return cnt;
+  }
+  function tidy(n,top){
+    if(n.t!==2) return n; const C=[];let lw=0,lh=0;
+    for(let c of n.c){c=tidy(c); if(c.t===0){if(n.o===0)lw+=c.w;else lh+=c.h} else if(c.t===2&&c.o===n.o) for(const d of c.c){if(d.t===0){if(n.o===0)lw+=d.w;else lh+=d.h}else C.push(d)} else C.push(c)}
+    if(!C.length) return leaf(n.w,n.h); if(lw||lh) C.push(n.o===0?leaf(lw,n.h):leaf(n.w,lh)); if(C.length===1) return C[0]; const out={t:2,w:n.w,h:n.h,o:n.o,c:C}; return tidying?gang(out,top):out;
+  }
+  // neighbours that each get the same trim: trim them all in one pass first, then split them
+  function gang(n,top){
+    const o=n.o,far=x=>o===0?x.h:x.w,near=x=>o===0?x.w:x.h,mk=(a,b)=>o===0?[a,b]:[b,a],node=(a,b,oo,c)=>{const [w,h]=mk(a,b);return{t:2,w,h,o:oo,c}},off=(a,b)=>leaf(...mk(a,b));
+    const key=c=>c.t===2&&c.o!==o&&c.c.length===2&&c.c[0].t&&!c.c[1].t?far(c.c[0]):0, G=new Map(),H=far(n); for(const c of n.c){const k=key(c);if(k)G.set(k,(G.get(k)||0)+1)} if(![...G.values()].some(v=>v>1)) return n;
+    const flat=L=>L.flatMap(c=>c.c[0].t===2&&c.c[0].o===o?c.c[0].c:[c.c[0]]), solid=n.c.filter(c=>c.t), spare=n.c.filter(c=>!c.t).reduce((t,c)=>t+near(c),0), k0=key(solid[0]);
+    if(k0&&solid.every(c=>key(c)===k0)&&!(easy&&top)){ const W=near(n),I=flat(solid),a=val(...mk(W,H-k0))+val(...mk(spare,k0)),b=val(...mk(W-spare,H-k0))+val(...mk(spare,H));
+      if(easy||!spare||a>=b){if(spare)I.push(off(spare,k0));return node(W,H,1-o,[I.length>1?node(W,k0,o,I):I[0],off(W,H-k0)])} }
+    if(easy) return n; const done=new Set(),C=[]; for(const c of solid){const k=key(c);if(!k||G.get(k)<2){C.push(c);continue} if(done.has(k))continue;done.add(k);const L=solid.filter(x=>key(x)===k),W=L.reduce((t,x)=>t+near(x),0);C.push(node(W,H,1-o,[node(W,k,o,flat(L)),off(W,H-k)]))}
+    if(spare) C.push(off(spare,H)); return C.length===1?C[0]:{...n,c:C};
+  }
+  const partsIn=lay=>{let c=0;(function go(n){if(n.t===1)c++;else if(n.t===2)n.c.forEach(go)})(lay.root);return c};
+  const cost=sol=>sol.reduce((t,l)=>t+costOf(l.s),0);
+  const used=(sol,s)=>sol.reduce((t,l)=>t+(l.s===s?1:0),0);
+  const outA=left=>left.reduce((t,n,k)=>t+n*P[k].a,0);
+  // work at the saw: every cut costs a little, every new fence setting costs more. only counts once the number of sheets is settled
+  const CUT=.002,SET=.006; // as a share of a whole sheet
+  const setKey=(x,o)=>Math.round(x/80)*2+o;
+  const settings=lay=>{if(!lay.z){const z=new Set();let cuts=0;(function go(n){if(n.t!==2)return;for(const c of n.c){if(c.t)z.add(setKey(n.o===0?c.w:c.h,n.o));go(c)}cuts+=n.c.length-1})(lay.root);lay.z=z;lay.f=cuts*CUT+z.size*SET}return lay.z};
+  const fuss=lay=>{settings(lay);return lay.f};
+  const worth=sol=>{let t=0;for(const l of sol){let q=0;for(const {n} of l.L)q+=val(n.w,n.h);t+=tidying?q/whole-fuss(l)+1:q}return t};
+
+  function fill(sol,left,budget,mine,mode){
+    const K0=[];for(let k=0;k<P.length;k++)if(left[k])K0.push(k);
+    const key=mode===0?k=>P[k].a:mode===1?k=>P[k].l:mode===2?k=>P[k].h:mode===3?k=>P[k].w:k=>P[k].a*(.6+rand()*.8); const kv=new Map(K0.map(k=>[k,key(k)])); K0.sort((a,b)=>kv.get(b)-kv.get(a));
+    let spent=cost(sol);
+    for(const k of K0){ while(left[k]>0){
+      const o={c:Infinity,lay:null}; for(const lay of sol) best(lay,k,o);
+      if(!o.lay){ // open a new sheet if the budget allows
+        const C=S.filter(s=>fits(P[k],s)&&spent+costOf(s)<=budget+1e-6&&used(sol,s)<s.n); if(!C.length) break;
+        C.sort((a,b)=>costOf(a)/a.a-costOf(b)/b.a); const s=rand()<.75?C[0]:C[C.length*rand()|0]; const lay=fresh(s); for(let q=0;q<6&&!o.lay;q++) best(lay,k,o); if(!o.lay) break; sol.push(lay);mine.add(lay);spent+=costOf(s);
+      }
+      if(!mine.has(o.lay)){const ix=sol.indexOf(o.lay),c=own(o.lay);sol[ix]=c;mine.add(c);o.lay=c}
+      put(o); left[k]--;
+    }}
+  }
+
+  const need=P.map(p=>p.n); let bestSol=null,bestLeft=null,bestCost=Infinity,bestWorth=-1;
+  for(let m=0;m<5;m++){const sol=[],left=need.slice();fill(sol,left,Infinity,new Set(),m);const a=outA(left),c=cost(sol),w=worth(sol); const ba=bestSol?outA(bestLeft):Infinity; if(a<ba-1e-6||(Math.abs(a-ba)<=1e-6&&(c<bestCost-1e-6||(Math.abs(c-bestCost)<=1e-6&&w>bestWorth)))){bestSol=sol;bestLeft=left;bestCost=c;bestWorth=w}}
+  const complete=()=>bestLeft.every(n=>!n);
+  // a bound nobody can beat, for one kind of sheet with no stock limit
+  const area=P.reduce((t,p)=>t+p.a*p.n,0); let bound=0; if(S.length===1) bound=Math.max(Math.ceil(area/S[0].a-1e-9),bigOnes(S[0]))*costOf(S[0]);
+  function bigOnes(s){let c=0;for(const p of P){const o=(w,h)=>w<=s.w&&h<=s.h; const big=(w,h)=>2*w>s.w&&2*h>s.h; const a=o(p.w,p.h),b=p.turn&&o(p.h,p.w); if((!a||big(p.w,p.h))&&(!b||big(p.h,p.w)))c+=p.n}return c}
+
+  stats.start=bestCost;
+  function search(until,goal){ // goal 0: fewer sheets. goal 1: same sheets, bigger usable leftovers
+    let budget=goal===0&&complete()?bestCost-1e-4*unit:bestCost, cur=bestSol.slice(), left=bestLeft.slice();
+    if(goal===0&&complete()){ // drop sheets until under budget
+      while(cur.length&&cost(cur)>budget){let ix=0,m=Infinity;cur.forEach((l,i)=>{const v=l.L.reduce((t,x)=>t+x.n.w/MM*x.n.h/MM,0)/l.s.a;const q=-v+rand()*.2;if(q<m){m=q;ix=i}});const l=cur.splice(ix,1)[0];(function g(n){if(n.t===1)left[n.k]++;else if(n.t===2)n.c.forEach(g)})(l.root)}
+    }
+    let cA=outA(left),cW=worth(cur),T=0; const s0=now()-t0,big=S[0].a;
+    while(iters<maxIter){ if((iters&15)===0){const n=now()-t0; if(n>until) break; T=.2*Math.pow(.01,(n-s0)/Math.max(1,until-s0)*3%1)} iters++; // three rounds of cooling down
+      const sol=cur.slice(),lf=left.slice(),mine=new Set(); let rm=1+rand()*(2+Math.min(9,total*.12))|0;
+      if(sol.length>1&&rand()<.06){const l=sol.splice(sol.length*rand()|0,1)[0];(function g(n){if(n.t===1)lf[n.k]++;else if(n.t===2)n.c.forEach(g)})(l.root)}
+      const focus=sol.length?[sol.length*rand()|0,sol.length*rand()|0,sol.length*rand()|0]:[];
+      while(rm-->0&&sol.length){const ix=rand()<.75?focus[Math.min(2,rand()*3|0)]%sol.length:sol.length*rand()|0;let l=sol[ix];if(!mine.has(l)){l={s:l.s,root:clone(l.root)};sol[ix]=l;mine.add(l)} pull(l,lf)}
+      for(let q=sol.length-1;q>=0;q--){if(mine.has(sol[q])){if(sol[q].root.t===0)sol.splice(q,1);else leaves(sol[q])}}
+      fill(sol,lf,budget,mine,rand()<.45?0:1+(rand()*4|0)); if(goal) for(const l of sol) if(mine.has(l)){l.root=tidy(l.root,true);leaves(l)}
+      const a=outA(lf),w=worth(sol),luck=-Math.log(rand()+1e-12)*T;
+      if((a<=cA+1e-6&&w>=cW)||(goal?a<=cA+1e-6&&w>=cW*(1-.15*luck):a<cA+big*luck&&(Math.abs(a-cA)>1e-6||w>=cW*(1-.15*luck)))){cur=sol;left=lf;cA=a;cW=w;
+        const bA=outA(bestLeft); if(a<1e-6){const c=cost(sol); if(bA>1e-6||c<bestCost-1e-6||(c<=bestCost+1e-6&&w>bestWorth+1e-6)){bestSol=sol;bestLeft=lf;bestCost=c;bestWorth=w;if(goal===0){if(opt.onBetter)opt.onBetter(finish(bestSol,bestLeft));return true}}}
+        else if(bA>1e-6&&(a<bA-1e-6||(a<=bA+1e-6&&w>bestWorth+1e-6))){bestSol=sol;bestLeft=lf;bestCost=cost(sol);bestWorth=w}}
+    }
+    return false;
+  }
+  const share=opt.polish==null?.4:opt.polish; let again=true;
+  while(again&&!(complete()&&bestCost<=bound+1e-6)) again=search(limit*(1-share),0);
+  stats.first=now()-t0; if(share>0){tidying=true;bestSol=bestSol.map(l=>leaves({s:l.s,root:tidy(clone(l.root),true)}));bestWorth=worth(bestSol);search(limit,1)}
+  stats.iters=iters; stats.bound=bound; stats.cost=bestCost; stats.left=outA(bestLeft); stats.worth=bestWorth;
+  return finish(bestSol,bestLeft);
+
+  // turn trees into real positions, cuts in order, and usable leftovers (sizes without the blade)
+  function finish(sol,left){
+    const out=sol.map(l=>{const line=l.s.line,parts=[],offs=[],cuts=[]; const W=l.s.w-K-EPS,H=l.s.h-K-EPS;
+      (function go(n,x,y,lvl){ const ew=Math.min(n.w-K,W-x),eh=Math.min(n.h-K,H-y);
+        if(n.t===1){const p=job.parts[n.k];parts.push({part:n.k,x:x+T,y:y+(line?0:T),w:n.r?p.h:p.w,h:n.r?p.w:p.h,turned:!!n.r});return}
+        if(n.t===0){if(ew>EPS&&eh>EPS)offs.push({x:x+T,y:y+(line?0:T),w:ew,h:eh});return}
+        const size=c=>n.o===0?c.w:c.h, C=n.c.slice().sort((a,b)=>(a.t===0)-(b.t===0)||size(b)-size(a)); let q=0; const mineCuts=[];
+        const spots=C.map((c,i)=>{const at=q;q+=size(c);if(i<C.length-1){const rest=C.slice(i+1).reduce((t,d)=>t+size(d),0);if(rest>EPS)mineCuts.push({o:n.o,at:(n.o===0?x:y)+q-K+(n.o===1&&line?0:T),size:size(c)-K,from:(n.o===0?y:x)+(n.o===0&&line?0:T),len:n.o===0?eh:ew,lvl,box:{x:x+T,y:y+(line?0:T),w:ew,h:eh},skip:at})}return at});
+        cuts.push(...mineCuts); C.forEach((c,i)=>go(c,n.o===0?x+spots[i]:x,n.o===1?y+spots[i]:y,lvl+1));
+      })(l.root,0,0,0);
+      return{sheet:l.s.i,parts,offs:offs.sort((a,b)=>b.w*b.h-a.w*a.h),cuts}});
+    // same layouts together, biggest leftovers last
+    const key=o=>o.sheet+'|'+o.parts.map(p=>[p.part,p.x,p.y,p.w].join()).sort().join(';'), m=new Map(); for(const o of out){const k=key(o);if(m.has(k))m.get(k).times++;else{o.times=1;m.set(k,o)}}
+    const fillOf=o=>o.parts.reduce((t,p)=>t+p.w/MM*p.h/MM,0)/(job.sheets[o.sheet].w/MM*job.sheets[o.sheet].h/MM);
+    const missing=never.map(n=>({...n,why:'big'})); left.forEach((n,k)=>{if(n)missing.push({part:k,qty:n,why:'stock'})});
+    return{layouts:[...m.values()].sort((a,b)=>fillOf(b)-fillOf(a)),missing,stats:{...stats,iters}};
+  }
+}
+
+root.FSEngine={solve,MM,rng};
+if(typeof module!=='undefined') module.exports=root.FSEngine;
+})(typeof self!=='undefined'?self:globalThis);
+</script><script>// Fewer Sheets, everything between the page and the cutting math: measurements, pasted lists, jobs, cut steps, CNC files. No page needed.
+(function(root){
+'use strict';
+const MM=8000, IN=203200, BOARD=89*MM; // a 64th of an inch is 3175 units, exactly
+const FR={'¼':'1/4','½':'1/2','¾':'3/4','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8','⅓':'1/3','⅔':'2/3'};
+// "23 1/4", 23-1/4, 23.25", 2' 6 1/2", 600, 600 mm, 60 cm -> whole units, or null
+function parseLen(s,unit){
+  if(s==null) return null; s=String(s).trim().toLowerCase(); if(!s) return null;
+  s=s.replace(/[¼½¾⅛⅜⅝⅞⅓⅔]/g,c=>' '+FR[c]).replace(/[″”“]|''/g,'"').replace(/[′’‘]/g,"'").replace(/⁄/g,'/').replace(/\s+/g,' ').trim();
+  const num=x=>{x=x.trim().replace(/["]|\b(in|inch|inches)\b\.?$/g,'').trim(); let m;
+    if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(x)) x=x.replace(/,/g,''); else if(/^\d+,\d{1,2}$/.test(x)) x=x.replace(',','.');
+    if(m=/^(\d+)(?:\s*-\s*|\s+)(\d+)\s*\/\s*(\d+)$/.exec(x)) return +m[3]?+m[1]+m[2]/m[3]:NaN; if(m=/^(\d+)\s*\/\s*(\d+)$/.exec(x)) return +m[2]?m[1]/m[2]:NaN; if(/^(\d+\.?\d*|\.\d+)$/.test(x)) return +x; return NaN};
+  let m,v,u=unit==='in'?IN:MM;
+  if(m=/^(.+?)\s*(mm|cm|m)$/.exec(s)){v=num(m[1]);u={mm:MM,cm:10*MM,m:1000*MM}[m[2]]}
+  else if(m=/^(\d+(?:\.\d+)?)\s*(?:'|ft\b\.?|feet\b|foot\b)\s*-?\s*(.*)$/.exec(s)){const r=m[2]?num(m[2]):0;v=+m[1]*12+r;u=IN}
+  else if(/"|\bin(ch|ches)?\b/.test(s)){v=num(s);u=IN} else v=num(s);
+  v=Math.round(v*u); return v>0&&v<=100000*MM?v:null;
+}
+function fmt(n,unit){ if(unit!=='in') return String(Math.round(n/(MM/10))/10); let q=Math.round(n/3175),w=Math.floor(q/64),f=q%64,d=64; if(!f) return String(w); while(f%2===0){f/=2;d/=2} return (w?w+' ':'')+f+'/'+d }
+const show=(n,unit)=>fmt(n,unit)+(unit==='in'?'"':' mm');
+const size=(w,h,unit)=>fmt(w,unit)+' × '+fmt(h,unit);
+
+const count=x=>x===undefined||x===''?1:/^\d+(\.0+)?$/.test(x)?+x:NaN;
+// a list pasted from a spreadsheet, or a CSV. returns {rows:[{name,w,h,qty,mat,turn}], bad:[line numbers]}
+function parseList(text,unit,line){
+  const lines=String(text).replace(/\r\n?/g,'\n').split('\n'), tab=/\t/.test(text), semi=!tab&&/;/.test(text);
+  const split=l=>{if(tab) return l.split('\t').map(c=>c.trim().replace(/^"(.*)"$/s,(m,x)=>/^\d[\d\s\/.-]*$/.test(x)?x:x.replace(/""/g,'"')));const out=[];let c='',q=false,at=true;const D=semi?';':',';for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"'&&at){q=true;at=false}else if(ch===D){out.push(c.trim());c='';at=true}else{c+=ch;if(ch!==' ')at=false}}out.push(c.trim());return out};
+  const KEY=[['name',/^(name|part|part name|description|item|label|component|id)$/],['w',/^(length|len|l|long|height|h)\b/],['h',/^(width|wid|w|wide|depth|d)\b/],['qty',/^(qty|quantity|count|pcs|pieces|no\.?|number|how many|copies|#)$/],['mat',/^(material|mat|stock|sheet|type)\b/],['turn',/^(can turn|turn|rotate|rotation)\b/],['grain',/^grain/]];
+  let map=null; const rows=[],bad=[], isNum=x=>parseLen(x,unit)!=null&&!/[a-z]{3,}/i.test(x);
+  // with no heading row: try each column as the place the measurements start, and keep the one that makes the most whole lines sensible.
+  // a whole line is at most one name, then length, width and how many. anything else is a typo and gets refused, never guessed
+  const whole=(c,s)=>c.length>=s+(line?2:s?3:2)&&c.slice(0,s).filter(Boolean).length<=1&&isNum(c[s])&&(line?(count(c[s+1])>0||isNum(c[s+1])&&count(c[s+2])>0):isNum(c[s+1])&&count(c[s+2])>0);
+  const cells=lines.filter(l=>l.trim()).map(split); let start=0,top=-1; for(let s=0;s<4;s++){const v=cells.filter(c=>whole(c,s)).length;if(v&&v>=top){top=v;start=s}}
+  lines.forEach((l,i)=>{ if(!l.trim()) return; const c=split(l);
+    if(!map&&!rows.length){const t={};c.forEach((x,k)=>{const y=x.toLowerCase().replace(/\s*\(.*\)\s*$/,'').trim();for(const [n,re] of KEY)if(t[n]==null&&re.test(y)){t[n]=k;break}});if(t.w!=null&&(t.h!=null||t.qty!=null)){map=t;return}}
+    let r; if(map){const g=n=>map[n]==null?'':c[map[n]]||'';r={name:g('name'),w:parseLen(g('w'),unit),h:map.h==null?null:parseLen(g('h'),unit),qty:count(g('qty')),wide:map.h==null?'':c[map.h]||'',mat:g('mat'),turn:map.turn!=null?/^(y|yes|true|1|x|✓)/i.test(g('turn')):map.grain!=null?!/^(y|yes|true|1|x|✓|l|w|h|v|along|across)/i.test(g('grain')):null}}
+    else{const f=start; if(!whole(c,f)){bad.push(i+1);return} if(line&&!isNum(c[f+2]||'')) c.splice(f+1,0,''); const rest=c.slice(f),nm=c.slice(0,f).join(' ').trim(); const q=rest[2]; const tail=rest.slice(3).filter(Boolean);
+      r={name:nm||(tail.length&&parseLen(tail[0],unit)==null?tail.shift():''),w:parseLen(rest[0],unit),h:parseLen(rest[1],unit),qty:count(q),wide:rest[1]||'',mat:tail[0]||'',turn:null}}
+    if(r.w==null||!(r.qty>0)||(r.wide&&r.h==null)){bad.push(i+1);return} delete r.wide; rows.push(r) });
+  return{rows,bad};
+}
+
+// page state -> one job per material. state: {unit,kerf,trim,style,mats:[{id,name,kind,stock:[{w,h,qty,price,left}]}],parts:[{name,w,h,qty,mat,turn}]}
+function jobs(st){
+  return st.mats.map(m=>{ const line=m.kind==='board', stock=m.stock.map((s,i)=>({...s,row:i})).filter(s=>s.w>0&&(line||s.h>0)&&s.qty!==0);
+    const parts=st.parts.map((p,i)=>({...p,row:i})).filter(p=>p.mat===m.id&&p.w>0&&(line||p.h>0)&&p.qty>0); if(!parts.length) return null;
+    const area=s=>s.w/MM*(line?1:s.h/MM), priced=stock.filter(s=>s.price>0&&!s.left), rate=priced.length?priced.reduce((t,s)=>t+s.price/area(s),0)/priced.length:1;
+    return{mat:m,stock,parts,job:{kerf:st.kerf,trim:st.trim,style:line?'least':st.style,
+      sheets:stock.map(s=>({w:s.w,h:line?BOARD:s.h,qty:s.left?(s.qty||1):s.qty==null?null:s.qty,cost:(s.price>0&&!s.left?s.price:area(s)*rate)*(s.left?.04:1),line})), // leftovers cost next to nothing, so they get used first
+      parts:parts.map(p=>({w:p.w,h:line?BOARD:p.h,qty:p.qty,turn:!line&&!!p.turn}))}} }).filter(Boolean);
+}
+const better=(a,b)=>!b||a.stats.left<b.stats.left-1e-6||(Math.abs(a.stats.left-b.stats.left)<=1e-6&&(a.stats.cost<b.stats.cost*(1-1e-9)-1e-9||(Math.abs(a.stats.cost-b.stats.cost)<=b.stats.cost*1e-9+1e-9&&a.stats.worth>b.stats.worth+1e-6)));
+
+function summary(J,res){ const used=new Map(); let all=0,good=0,price=0,cuts=0,known=true; const line=J.mat.kind==='board';
+  for(const L of res.layouts){const s=J.stock[L.sheet];used.set(L.sheet,(used.get(L.sheet)||0)+L.times);const a=s.w/MM*(line?1:s.h/MM);all+=a*L.times;for(const p of L.parts)good+=p.w/MM*(line?1:p.h/MM)*L.times;cuts+=L.cuts.length*L.times;if(!s.left){if(s.price>0)price+=s.price*L.times;else known=false}}
+  const list=[...used].map(([i,n])=>({n,stock:J.stock[i]})); return{list,fresh:list.filter(x=>!x.stock.left).reduce((t,x)=>t+x.n,0),old:list.filter(x=>x.stock.left).reduce((t,x)=>t+x.n,0),used:all?good/all:0,price,known,cuts} }
+
+// cuts as things a person does: which piece is on the saw, which way, and the fence setting
+function steps(L,unit){ return L.cuts.map((c,i)=>{const rest=c.o===0?{w:c.box.w-c.skip,h:c.box.h}:{w:c.box.w,h:c.box.h-c.skip};return{n:i+1,kind:c.o===0?'Crosscut':'Rip',at:show(c.size,unit),piece:size(rest.w,rest.h,unit),lvl:c.lvl}}) }
+
+// what is worth keeping after the job: at least about 6 by 12 inches of sheet, or a foot of board
+function keepers(L,line){ return L.offs.filter(o=>line?o.w>=300*MM:Math.min(o.w,o.h)>=150*MM&&Math.max(o.w,o.h)>=300*MM) }
+
+const plain=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/×/g,'x').replace(/[^\x20-\x7e]/g,'?');
+// a plain R12 DXF, which every CNC program opens. real size, corner at zero
+function dxf(J,L,unit){ const S=J.stock[L.sheet],line=J.mat.kind==='board',H=line?BOARD:S.h,U=unit==='in'?IN:MM,f=n=>(Math.round(n/U*1e6)/1e6).toString(),o=[]; const g=(...a)=>{for(let i=0;i<a.length;i+=2)o.push(a[i],a[i+1])};
+  g(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,unit==='in'?1:4,9,'$EXTMIN',10,'0',20,'0',30,'0',9,'$EXTMAX',10,f(S.w),20,f(H),30,'0',0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,1,0,'LTYPE',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,'0.0',0,'ENDTAB',0,'TABLE',2,'LAYER',70,4);
+  for(const [n,c] of [['SHEET',8],['PARTS',7],['LEFTOVER',9],['NAMES',5]]) g(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS'); g(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+  const box=(layer,x,y,w,h)=>{const b=H-y-h;g(0,'POLYLINE',8,layer,66,1,10,'0',20,'0',30,'0',70,1);for(const [px,py] of [[x,b],[x+w,b],[x+w,b+h],[x,b+h]])g(0,'VERTEX',8,layer,10,f(px),20,f(py),30,'0');g(0,'SEQEND',8,layer)};
+  box('SHEET',0,0,S.w,H); L.offs.forEach(p=>box('LEFTOVER',p.x,p.y,p.w,p.h));
+  L.parts.forEach(p=>{const q=J.parts[p.part],t=plain(q.name||'Part '+(q.row+1)),th=Math.max(4*MM,Math.min(25*MM,p.h/4,p.w/Math.max(1,t.length)*1.1));box('PARTS',p.x,p.y,p.w,p.h);g(0,'TEXT',8,'NAMES',10,f(p.x+th/2),20,f(H-p.y-p.h+th/2),30,'0',40,f(th),1,t)});
+  g(0,'ENDSEC',0,'EOF'); return o.join('\r\n')+'\r\n' }
+
+const TB=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^c>>>1:c>>>1;t[n]=c>>>0}return t})();
+function zip(files){ const en=new TextEncoder(),out=[],dir=[];let at=0; const L=(n,b)=>{const a=[];for(let i=0;i<b;i++)a.push(n>>>8*i&255);return a}; const D=new Date(),d=(D.getFullYear()-1980)<<9|(D.getMonth()+1)<<5|D.getDate(),tm=D.getHours()<<11|D.getMinutes()<<5;
+  for(const f of files){const n=en.encode(f.name),b=en.encode(f.text);let c=-1;for(const x of b)c=TB[(c^x)&255]^c>>>8;c=(c^-1)>>>0;const h=[...L(20,2),...L(0x800,2),...L(0,2),...L(tm,2),...L(d,2),...L(c,4),...L(b.length,4),...L(b.length,4),...L(n.length,2),0,0];
+    out.push(Uint8Array.from([80,75,3,4,...h]),n,b);dir.push(Uint8Array.from([80,75,1,2,20,0,...h,0,0,0,0,0,0,0,0,0,0,...L(at,4)]),n);at+=30+n.length+b.length}
+  const sz=dir.reduce((t,x)=>t+x.length,0); return[...out,...dir,Uint8Array.from([80,75,5,6,0,0,0,0,...L(files.length,2),...L(files.length,2),...L(sz,4),...L(at,4),0,0])] }
+const csv=rows=>rows.map(r=>r.map(c=>{c=String(c);if(/^[=+\-@]/.test(c))c="'"+c;return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n')+'\r\n';
+
+root.FSCore={MM,IN,BOARD,parseLen,fmt,show,size,parseList,jobs,better,summary,steps,keepers,dxf,zip,csv,plain};
+if(typeof module!=='undefined') module.exports=root.FSCore;
+})(typeof self!=='undefined'?self:globalThis);
+</script><script>// The Microsoft Store version: free up to the limit, with one paid unlock bought through the Store. Outside the Store app it stays the free version.
+(function(){'use strict';
+const PAY='https://store.microsoft.com/billing', ITEM='full_version', KEY='fewer-sheets-full'; let shop=null, forSale=false, none=false, price='', busy=false;
+const paid=()=>{try{return localStorage.getItem(KEY)==='yes'}catch(e){return false}}, keep=()=>{try{localStorage.setItem(KEY,'yes')}catch(e){}};
+self.FSPaid=paid();
+self.FSNote=n=>`<div class="free"><p>The free version handles jobs of up to ${n} pieces. The full version has no limit, prints labels, and saves DXF files for a CNC router.</p>${none?'<p>The full version isn\'t on sale yet.</p>':shop&&!forSale?'<p>The full version can\'t be bought right now. Check your internet connection, or try again later.</p><p>Already bought it? <button class="ln" data-restore>Restore your purchase</button></p>':shop?`<p><button class="main" data-buy ${busy?'disabled':''}>${busy?'Opening the Store…':'Unlock the full version'+(price?' for '+price:'')}</button></p><p>You pay once. Already bought it? <button class="ln" data-restore>Restore your purchase</button></p>`:'<p>You can unlock it in the Windows app from the Microsoft Store.</p>'}</div>`;
+const redraw=()=>{const f=document.querySelector('#in .free');if(f&&!paid())f.outerHTML=FSNote(20)};
+const owns=async()=>(await shop.listPurchases()).some(p=>p.itemId===ITEM);
+const open=()=>{keep();FSApp.unlock()};
+async function start(){ if(paid()) FSApp.unlock(); if(!('getDigitalGoodsService' in window)) return;
+  try{shop=await window.getDigitalGoodsService(PAY)}catch(e){shop=null;return}
+  try{const [d]=await shop.getDetails([ITEM]);forSale=!!d;none=!d;if(d)price=new Intl.NumberFormat(navigator.language,{style:'currency',currency:d.price.currency}).format(d.price.value)}catch(e){}
+  try{if(!paid()&&await owns()) return open()}catch(e){} // no connection: what was unlocked stays unlocked
+  redraw() }
+async function buy(){ if(busy||!shop||!forSale) return; busy=true;redraw(); let res;
+  try{res=await new PaymentRequest([{supportedMethods:PAY,data:{sku:ITEM}}]).show()}catch(e){busy=false;redraw();let mine=false;try{mine=await owns()}catch(x){}if(mine)return open();if(e&&e.name!=='AbortError')FSApp.say('The Store could not finish the purchase. You have not been given the full version. Try again in a moment.');return}
+  busy=false; try{await res.complete('success')}catch(e){} open(); FSApp.say('The full version is unlocked. Thank you.') }
+async function restore(){ let ok=false; try{ok=await owns()}catch(e){return FSApp.say('The Store could not be reached. Check your internet connection and try again.')} if(ok){open();FSApp.say('The full version is unlocked.')}else FSApp.say('No purchase was found for the account signed in to the Microsoft Store.') }
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('buy' in b.dataset)buy();else if('restore' in b.dataset)restore()});
+self.FSStart=start; if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script><script>(function(){'use strict';
+let FULL=self.FSPaid===true; const LIMIT=20, C=self.FSCore, E=self.FSEngine, $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='fewer-sheets-1', SHOP='https://dohertyverse5.gumroad.com/l/fewer-sheets', I=x=>Math.round(x*C.IN), M=x=>x*C.MM; let id=1; const nid=()=>++id;
+const sample=()=>({v:1,name:FULL?'Two base cabinets':'One base cabinet',unit:'in',kerf:I(1/8),trim:0,style:'least',mats:[{id:1,name:'3/4 birch ply',kind:'sheet',stock:[{w:I(96),h:I(48),qty:null,price:null}]},{id:2,name:'1/4 ply',kind:'sheet',stock:[{w:I(96),h:I(48),qty:null,price:null}]}],
+  parts:[['Side',34.5,23.25,4,1,0],['Bottom',34.5,23.25,2,1,0],['Shelf',34.4375,22,2,1,0],['Stretcher',34.5,4,4,1,1],['Toe kick',34.5,3.5,2,1,1],['Drawer side',21,6,8,1,1],['Drawer end',30.5,6,8,1,1],['Back',36,30,2,2,0],['Drawer bottom',30.5,20.5,4,2,1]].map(a=>({id:nid(),name:a[0],w:I(a[1]),h:I(a[2]),qty:FULL?a[3]:a[3]/2,mat:a[4],turn:!!a[5]}))});
+let st, R=null, stale=false, busy=null, raw={}; // raw keeps what was typed in a box that can't be read yet
+function load(o){ if(!o||o.v!==1||!Array.isArray(o.mats)||!Array.isArray(o.parts)) throw 0; const n=x=>Number.isFinite(x)&&x>0&&x<1e13?Math.round(x):null, s=x=>String(x==null?'':x).slice(0,120); let hi=1;
+  const mats=o.mats.slice(0,40).map(m=>{const i=n(m.id)||nid();hi=Math.max(hi,i);return{id:i,name:s(m.name),kind:m.kind==='board'?'board':'sheet',stock:(m.stock||[]).slice(0,300).map(k=>({w:n(k.w),h:n(k.h),qty:k.qty===0?0:n(k.qty),price:k.price>0&&k.price<1e7?+k.price:null,...(k.left?{left:true}:{})}))}}); if(!mats.length) mats.push({id:1,name:'Sheet',kind:'sheet',stock:[]});
+  id=Math.max(id,hi)+1; return{v:1,name:s(o.name),unit:o.unit==='mm'?'mm':'in',kerf:o.kerf===0?0:n(o.kerf)||0,trim:n(o.trim)||0,style:o.style==='easy'?'easy':'least',mats,parts:o.parts.slice(0,3000).map(p=>({id:nid(),name:s(p.name),w:n(p.w),h:n(p.h),qty:n(p.qty),mat:mats.some(m=>m.id===p.mat)?p.mat:mats[0].id,turn:!!p.turn}))} }
+try{st=load(JSON.parse(localStorage.getItem(KEY)))}catch(e){st=sample()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const mat=i=>st.mats.find(m=>m.id===i)||st.mats[0], pieces=()=>st.parts.reduce((t,p)=>t+(p.w>0&&p.qty>0?p.qty:0),0);
+const lenIn=(k,v,l,ph)=>`<input data-len="${k}" value="${esc(k in raw?raw[k]:v?C.fmt(v,st.unit):'')}" class="${k in raw?'bad':''}" aria-label="${esc(l)}" ${k in raw?'aria-invalid="true"':''} placeholder="${ph||''}" autocomplete="off" spellcheck="false">`;
+const numIn=(k,v,l,ph)=>`<input data-num="${k}" inputmode="decimal" value="${esc(k in raw?raw[k]:v==null?'':v)}" class="${k in raw?'bad':''}" aria-label="${esc(l)}" ${k in raw?'aria-invalid="true"':''} placeholder="${ph||''}" autocomplete="off">`;
+
+function drawIn(){ const f=document.activeElement&&document.activeElement.dataset, was=f&&(f.len||f.num||f.txt), many=st.mats.length>1, u=st.unit==='in'?'inches':'mm';
+  $('#in').innerHTML=`<section><h2>Your saw</h2><div class="set"><label>Blade width ${lenIn('kerf',st.kerf,'Blade width','0')}</label><label>Trim off sheet edges ${lenIn('trim',st.trim,'Trim off each sheet edge','none')}</label><div class="f">Measure in<div class="seg">${[['in','inches'],['mm','mm']].map(([k,l])=>`<button data-unit="${k}" aria-pressed="${st.unit===k}">${l}</button>`).join('')}</div></div></div>
+   <div class="f" style="margin-top:12px">Cut sheets for<div class="seg">${[['least','Least waste'],['easy','Fewest changes at the saw']].map(([k,l])=>`<button data-style="${k}" aria-pressed="${st.style===k}">${l}</button>`).join('')}</div></div></section>
+  <section><h2>What you have or can buy</h2>${st.mats.map((m,a)=>`<div class="mat" data-kind="${m.kind}"><div class="hd"><input data-txt="m.${a}.name" value="${esc(m.name)}" aria-label="Material name" placeholder="Material, like 3/4 birch ply"><select data-kind="${a}" aria-label="Sheets or boards"><option value="sheet">Sheets</option><option value="board" ${m.kind==='board'?'selected':''}>Boards or bars</option></select>${many?`<button class="x" data-delmat="${a}" aria-label="Remove ${esc(m.name)}">×</button>`:''}</div>
+    <table><thead><tr><th>Length</th>${m.kind==='sheet'?'<th>Width</th>':''}<th>How many</th><th>Price each</th><th></th></tr></thead><tbody>${m.stock.map((s,i)=>`<tr class="${s.left?'left':''}"><td>${lenIn(`s.${a}.${i}.w`,s.w,'Length')}</td>${m.kind==='sheet'?`<td>${lenIn(`s.${a}.${i}.h`,s.h,'Width')}</td>`:''}<td style="width:24%">${numIn(`s.${a}.${i}.qty`,s.qty,'How many you have','no limit')}</td><td style="width:22%">${s.left?'<span class="tag" style="display:block;padding:8px 2px">leftover</span>':numIn(`s.${a}.${i}.price`,s.price,'Price each','')}</td><td style="width:26px"><button class="x" data-delstock="${a}.${i}" aria-label="Remove this size">×</button></td></tr>`).join('')}</tbody></table>
+    <button class="ln" data-addstock="${a}">Add a size</button><button class="ln" data-addleft="${a}">Add a leftover piece</button></div>`).join('')}<button class="ln" data-act="addmat">Add another material</button></section>
+  <section><h2>Parts you need</h2><p class="hint">Length runs along the grain. Tick “Can turn” if a part can go either way.</p>
+   <table><thead><tr><th>Part</th><th style="width:17%">Length</th><th style="width:17%">Width</th><th style="width:10%">Qty</th>${many?'<th style="width:20%">Material</th>':''}<th style="width:44px">Can turn</th><th style="width:26px"></th></tr></thead><tbody>${st.parts.map((p,i)=>{const b=mat(p.mat).kind==='board';return`<tr><td><input data-txt="p.${i}.name" value="${esc(p.name)}" aria-label="Part name" placeholder="Part ${i+1}"></td><td>${lenIn(`p.${i}.w`,p.w,'Length')}</td><td>${b?'<input disabled value="" aria-label="Boards need no width" placeholder="board">':lenIn(`p.${i}.h`,p.h,'Width')}</td><td>${numIn(`p.${i}.qty`,p.qty,'How many')}</td>${many?`<td><select data-pmat="${i}" aria-label="Material">${st.mats.map(m=>`<option value="${m.id}" ${m.id===p.mat?'selected':''}>${esc(m.name||'Unnamed')}</option>`).join('')}</select></td>`:''}<td class="c"><input type="checkbox" data-turn="${i}" ${p.turn?'checked':''} ${b?'disabled':''} aria-label="Can turn"></td><td><button class="x" data-delpart="${i}" aria-label="Remove ${esc(p.name||'part')}">×</button></td></tr>`}).join('')}</tbody></table>
+   <button class="ln" data-act="addpart">Add a part</button><button class="ln" data-act="paste">Paste from a spreadsheet</button></section>
+  ${FULL?'':self.FSNote?FSNote(LIMIT):`<p class="free">This free version handles jobs of up to ${LIMIT} pieces. The full version has no limit, prints labels, and makes DXF files for a CNC router. It works without internet. <a href="${SHOP}" target="_blank" rel="noopener">See the full version</a></p>`}
+  <div class="go"><button class="main" data-act="run">Work out the cuts</button><span id="msg" class="err" style="margin:0" role="status"></span></div>`;
+  if(was){const el=$$('#in input').find(e=>[e.dataset.len,e.dataset.num,e.dataset.txt].includes(was));if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}} }
+function touch(){ save(); if(R&&!stale){stale=true;$('#out').firstElementChild&&$('#res')&&$('#res').classList.add('stale');const n=$('#staleNote');if(n)n.hidden=false} }
+function setPath(k,v){ const a=k.split('.'); if(a.length===1) st[k]=v; else if(a[0]==='p') st.parts[a[1]][a[2]]=v; else if(a[0]==='m') st.mats[a[1]][a[2]]=v; else st.mats[a[1]].stock[a[2]][a[3]]=v }
+
+// ---- solving, on several workers at once
+let pool=null; const blob=()=>URL.createObjectURL(new Blob([$('#engine').textContent+';onmessage=e=>{const d=e.data;try{postMessage({t:d.t,r:self.FSEngine.solve(d.job,d.opt)})}catch(x){postMessage({t:d.t,err:String(x)})}}'],{type:'text/javascript'}));
+function makePool(){ if(pool) return pool; const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||4)-1)); try{const u=blob();pool=Array.from({length:n},()=>new Worker(u))}catch(e){pool=[]} return pool }
+function solveAll(js,long){ const P=makePool(),tasks=[],G=4; js.forEach((J,j)=>{const n=J.job.parts.reduce((t,p)=>t+p.qty,0),ms=long?6000:Math.max(500,Math.min(2600,n*55));for(let g=0;g<G;g++)tasks.push({t:{j},job:J.job,opt:{ms,seed:1+g*101+(long?1000+Math.random()*1e6|0:0)}})});
+  const best=js.map(()=>null); let k=0,done=0,stop=false; const all=tasks.reduce((t,x)=>t+x.opt.ms,0)/Math.max(1,P.length),t0=performance.now(); const tick=setInterval(()=>{const b=$('.bar i');if(b)b.style.width=Math.min(97,100*(performance.now()-t0)/(all*1.06+120))+'%'},200);
+  const take=(j,r)=>{if(C.better(r,best[j]))best[j]=r}; const p=new Promise((ok,no)=>{ const end=()=>{clearInterval(tick);ok(best)};
+    const here=()=>{const step=()=>{if(stop)return;if(k>=tasks.length)return end();const x=tasks[k++];try{take(x.t.j,E.solve(x.job,{...x.opt,ms:x.opt.ms/2}))}catch(e){clearInterval(tick);return no(e)}setTimeout(step,20)};setTimeout(step,30)};
+    if(!P.length) return here(); P.forEach(w=>{const next=()=>{if(k<tasks.length)w.postMessage(tasks[k++])}; w.onmessage=e=>{if(stop)return;done++;if(e.data.err){clearInterval(tick);return no(e.data.err)}take(e.data.t.j,e.data.r);if(done===tasks.length)end();else next()}; w.onerror=()=>{if(stop||done)return;P.forEach(q=>q.terminate());pool=[];k=0;here();stop=false};next()}) });
+  return{p,cancel(){stop=true;clearInterval(tick);P.forEach(w=>w.terminate());pool=null}} }
+function problems(){ const b=Object.keys(raw).length; if(b) return `Fix the ${b===1?'box':b+' boxes'} marked in red first.`; const half=st.parts.find(p=>(p.name||p.w||p.h)&&!(p.w>0&&p.qty>0&&(p.h>0||mat(p.mat).kind==='board'))); if(half) return `“${half.name||'A part'}” is missing a size or a quantity.`;
+  if(!pieces()) return 'Add at least one part.'; const m=st.mats.find(m=>st.parts.some(p=>p.mat===m.id&&p.w>0)&&!m.stock.some(s=>s.w>0&&(s.h>0||m.kind==='board'))); if(m) return `Add a size for ${m.name||'the material with no name'}.`; if(!FULL&&pieces()>LIMIT) return `The free version handles ${LIMIT} pieces. This job has ${pieces()}.`; return '' }
+async function run(long,quiet){ if(busy) return; const p=problems(); $('#msg').textContent=p; if(p) return; const js=C.jobs(st),old=long&&R&&!stale?R:null; const b=$('[data-act=run]');b.disabled=true;b.textContent='Working…';
+  const w=`<div class="work" role="status"><h2>${long?'Looking for a better layout':'Working out the cuts'}</h2><div class="bar"><i></i></div></div>`; if(old) $('#more').innerHTML=w; else $('#out').innerHTML=w;
+  busy=solveAll(js,long); let res; try{res=await busy.p}catch(e){busy=null;b.disabled=false;b.textContent='Work out the cuts';$('#out').innerHTML='<div class="warn"><p>The cuts could not be worked out. Check for a size that looks wrong, then try again.</p></div>';return}
+  busy=null; let note=''; if(old){let up=false;res=res.map((r,i)=>{const w=C.better(r,old.res[i])?r:old.res[i];if(w===r&&(r.stats.cost<old.res[i].stats.cost-1e-9||r.stats.left<old.res[i].stats.left-1e-9))up=true;return w});note=up?'Found a layout that uses less material.':'Looked for longer and found nothing that uses less material.'}
+  R={js,res,unit:st.unit,name:st.name,note}; stale=false; const c=$('[data-act=run]');c.disabled=false;c.textContent='Work out the cuts'; drawOut(); if(innerWidth<1021&&!old&&!quiet)$('#out').scrollIntoView() }
+
+// ---- drawings
+const TINT=['#cfe0ee','#dde8cf','#f3dcb8','#e6d6e6','#cfe6e0','#f1d3cb','#e4e0c4','#d6d9ea','#dfcfbd','#cddcd2'];
+function draw(J,L,u,max){ const S=J.stock[L.sheet],line=J.mat.kind==='board',H=line?S.w*.055:S.h,k=1000/max,ky=line?H*k/C.BOARD:k,W=S.w*k,HH=H*k,hh=Math.max(HH,1),f=n=>Math.round(n*100)/100, t=[], pad=22;
+  const pid='g'+(draw.n=(draw.n||0)+1); t.push(`<svg viewBox="-${pad} -${pad} ${1000+pad*2} ${f(hh+pad*2)}" role="img" aria-label="${esc(`${C.fmt(S.w,u)} by ${line?'board':C.fmt(S.h,u)}, ${L.parts.length} parts`)}" font-family="Bahnschrift,'DIN Alternate','Segoe UI',system-ui,sans-serif"><defs><pattern id="${pid}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#f4efe2"/><path d="M0 0V9" stroke="#d5c9ab" stroke-width="1.6"/></pattern></defs><rect x="0" y="0" width="${f(W)}" height="${f(HH)}" fill="#c9b78f"/>`);
+  const text=(x,y,w,h,lines,col)=>{const len=Math.max(...lines.map(s=>s.length)),fit=(a,b)=>Math.min(17,(a-7)/(len*.53),(b-5)/(lines.length*1.18));let fs=fit(w,h),rot=false;if(fs<12&&fit(h,w)>fs*1.15){fs=fit(h,w);rot=true}if(fs<6.5)return false;const cx=x+w/2,cy=y+h/2;t.push(`<g transform="translate(${f(cx)} ${f(cy)})${rot?' rotate(-90)':''}" text-anchor="middle" font-size="${f(fs)}" fill="${col}">${lines.map((s,i)=>`<text y="${f((i-(lines.length-1)/2)*fs*1.18+fs*.35)}">${esc(s)}</text>`).join('')}</g>`);return true};
+  const box=(p,fill,s)=>{const x=p.x*k,y=p.y*ky,w=p.w*k,h=p.h*ky;t.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${fill}" stroke="${s}" stroke-width="1"/>`);return[x,y,w,h]};
+  L.offs.forEach(p=>{const b=box(p,`url(#${pid})`,'#b6a67e');if(C.keepers({offs:[p]},line).length)text(...b,[line?C.show(p.w,u):C.size(p.w,p.h,u)],'#7a6b45')});
+  L.parts.forEach(p=>{const q=J.parts[p.part],b=box(p,TINT[p.part%TINT.length],'#3a444c'),nm=q.name||'Part '+(q.row+1),z=line?C.show(q.w,u):C.size(q.w,q.h,u); text(...b,[nm,z],'#22282d')||text(...b,[nm+' '+z],'#22282d')||text(...b,[z],'#22282d')||text(...b,[String(q.row+1)],'#22282d')});
+  t.push(`<rect x="0" y="0" width="${f(W)}" height="${f(HH)}" fill="none" stroke="#22282d" stroke-width="2"/>`);
+  L.cuts.forEach((c,i)=>{const at=(c.at+J.job.kerf/2),r=8.5;let x,y;if(c.o===0){x=at*k;y=c.from*ky-1}else{x=c.from*k-1;y=at*ky} t.push(`<g transform="translate(${f(x)} ${f(y)})"><circle r="${r}" fill="#1f5f9e" stroke="#fff" stroke-width="1.4"/><text text-anchor="middle" y="3.6" font-size="10.5" fill="#fff">${i+1}</text></g>`)});
+  t.push('</svg>'); return t.join('') }
+const plural=(n,a,b)=>n+' '+(n===1?a:b||a+'s'), money=x=>'$'+x.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',').replace(/\.00$/,'');
+const what=(s,line,u)=>line?C.show(s.w,u):C.size(s.w,s.h,u);
+const cutList=(L,u)=>`<ol class="cuts">${C.steps(L,u).map(s=>`<li><span class="n">${s.n}</span><span><b>${s.kind} at ${esc(s.at)}</b><i>from the ${esc(s.piece)} piece</i></span></li>`).join('')}</ol>`;
+const offText=(L,line,u)=>{const k=C.keepers(L,line);return k.length?`Leftovers worth keeping: ${k.map(o=>line?C.show(o.w,u):C.size(o.w,o.h,u)).join(', ')}`:'No leftovers worth keeping.'};
+const title=(J,L,i,n)=>{const s=J.stock[L.sheet],line=J.mat.kind==='board',w=s.left?'Leftover':line?'Board':'Sheet';return`${w} ${i}${L.times>1?` to ${i+L.times-1}`:''} of ${n}`};
+function drawOut(){ const u=R.unit,o=[]; if(!R.js.length){$('#out').innerHTML='';return} let html='';
+  R.js.forEach((J,j)=>{const r=R.res[j],S=C.summary(J,r),line=J.mat.kind==='board',word=line?'board':'sheet',nm=J.mat.name||'material',n=r.layouts.reduce((t,l)=>t+l.times,0),max=Math.max(...r.layouts.map(l=>J.stock[l.sheet].w),1); const fresh=S.list.filter(x=>!x.stock.left);
+    html+=`<div class="mt"><p class="buy">${S.fresh?plural(S.fresh,word)+' of '+esc(nm):S.old?`No new ${word}s of ${esc(nm)} needed`:'Nothing cut from '+esc(nm)}</p><p class="stats">${fresh.length>1||S.old?S.list.map(x=>`<span>${x.n} × ${esc(what(x.stock,line,u))}${x.stock.left?' leftover':''}</span>`).join(''):''}<span><b>${Math.round(S.used*100)}%</b> of it ends up as parts</span><span><b>${S.cuts}</b> cuts</span>${S.known&&S.price?`<span><b>${money(S.price)}</b></span>`:''}</p></div>`;
+    if(r.missing.length){html+=`<div class="warn">${r.missing.map(m=>{const p=J.parts[m.part],nm=esc(p.name||'Part '+(p.row+1)),turned=!p.turn&&!line&&J.stock.some(s=>p.h<=s.w-2*st.trim&&p.w<=s.h-2*st.trim);return`<p>${m.why==='big'?`${nm} (${esc(what(p,line,u))}) is too big for any ${word} listed.${turned?' It would fit turned, if you tick “Can turn”.':''}`:`${plural(m.qty,'piece')} of ${nm} did not fit on the ${word}s you have.`}</p>`}).join('')}</div>`}
+    let at=1; r.layouts.forEach((L,q)=>{const s=J.stock[L.sheet]; html+=`<article class="sheet"><div class="hd"><h3>${title(J,L,at,n)}</h3><span>${esc(what(s,line,u))}${L.times>1?`, cut ${L.times} the same`:''}</span>${FULL&&!line?`<button class="sec r" data-dxf="${j}.${q}">DXF</button>`:''}</div>${draw(J,L,u,max)}<p class="offs">${esc(offText(L,line,u))}</p>${L.cuts.length?`<details ${q===0&&j===0?'open':''}><summary>The ${plural(L.cuts.length,'cut')}, in order</summary>${cutList(L,u)}</details>`:''}</article>`; at+=L.times});
+    if(r.layouts.length) html+=`<p><button class="sec" data-done="${j}">I’ve cut these: update my leftovers</button></p>` });
+  $('#out').innerHTML=`<div id="staleNote" class="note" hidden><p>The job has changed since this was worked out. Press “Work out the cuts” to update it.</p></div><div id="res">${R.note?`<div class="note" role="status"><p>${R.note}</p></div>`:''}<div class="acts"><button class="sec" data-act="print">Print the cut sheets</button>${FULL?'<button class="sec" data-act="labels">Print labels</button><button class="sec" data-act="dxf">Save DXF files</button>':''}<button class="sec" data-act="csv">Save the parts list</button><button class="sec" data-act="more">Look for longer</button></div><div id="more"></div>${html}</div>`; }
+
+// ---- printing and files
+function print(html,page){ $('#page').textContent=page; $('#print').innerHTML=html; setTimeout(()=>self.print(),60) }
+function printCuts(){ const u=R.unit,p=[]; R.js.forEach((J,j)=>{const r=R.res[j],line=J.mat.kind==='board',n=r.layouts.reduce((t,l)=>t+l.times,0),max=Math.max(...r.layouts.map(l=>J.stock[l.sheet].w));let at=1;r.layouts.forEach(L=>{const s=J.stock[L.sheet];p.push(`<div class="pg"><h2>${esc(J.mat.name||'Material')}: ${title(J,L,at,n)}</h2><p class="m">${esc([R.name,what(s,line,u),L.times>1?`cut ${L.times} the same`:'','blade '+C.show(J.job.kerf,u),J.job.trim?'trim '+C.show(J.job.trim,u)+' off each edge first':''].filter(Boolean).join(', '))}</p>${draw(J,L,u,max)}<p class="offs">${esc(offText(L,line,u))}</p>${cutList(L,u)}</div>`);at+=L.times})}); print(p.join(''),'@page{margin:.5in}') }
+function labelRows(){ const o=[]; R.js.forEach((J,j)=>{let at=1;const line=J.mat.kind==='board';R.res[j].layouts.forEach(L=>{for(let c=0;c<L.times;c++)L.parts.forEach(p=>{const q=J.parts[p.part];o.push({name:q.name||'Part '+(q.row+1),size:what(q,line,R.unit),mat:J.mat.name,sheet:(line?'Board ':'Sheet ')+(at+c)})});at+=L.times})}); return o }
+function printLabels(a4){ const L=labelRows(),per=a4?21:30,o=[]; for(let i=0;i<L.length;i+=per) o.push(`<div class="lab" style="grid-template-columns:repeat(3,${a4?'63.5mm':'2.625in'});grid-auto-rows:${a4?'38.1mm':'1in'};column-gap:${a4?'2.5mm':'.125in'}">${L.slice(i,i+per).map(x=>`<div><b>${esc(x.name)}</b><em>${esc(x.size)}</em><br>${esc([x.mat,x.sheet].filter(Boolean).join(', '))}<br>${esc(R.name)}</div>`).join('')}</div>`); print(o.join(''),a4?'@page{size:A4;margin:15.1mm 7.2mm 0}':'@page{size:letter;margin:.5in .1875in 0}') }
+const fileName=s=>C.plain(s||'Cut list').replace(/\//g,'-').replace(/[^\w .()-]+/g,' ').trim().slice(0,60)||'Cut list';
+function give(parts,name,type){ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000) }
+function dxfAll(){ const F=[];R.js.forEach((J,j)=>{if(J.mat.kind==='board')return;R.res[j].layouts.forEach((L,q)=>F.push({name:fileName(`${J.mat.name||'Material'} layout ${q+1} (make ${L.times})`)+'.dxf',text:C.dxf(J,L,R.unit)}))}); if(!F.length)return say('DXF files are for sheets, and this job only has boards.'); if(F.length===1)give([F[0].text],F[0].name,'application/dxf');else give(C.zip(F),fileName(R.name)+' DXF.zip','application/zip') }
+function csvAll(){ const u=R.unit,z=n=>u==='in'?String(+(n/C.IN).toFixed(6)):C.fmt(n,u),o=[['Part',`Length (${u})`,`Width (${u})`,'Qty','Material']];R.js.forEach(J=>J.parts.forEach(p=>o.push([p.name||'Part '+(p.row+1),z(p.w),J.mat.kind==='board'?'':z(p.h),p.qty,J.mat.name])));give(['\ufeff'+C.csv(o)],fileName(R.name)+' parts.csv','text/csv') }
+function say(t){ dlg(`<p style="margin:0">${esc(t)}</p><div class="row"><button class="sec" data-close>Close</button></div>`) }
+function dlg(h){ const d=$('#dlg');d.innerHTML=h;if(!d.open)d.showModal() }
+function done(j){ const J=R.js[j],r=R.res[j],m=st.mats.find(x=>x.id===J.mat.id),line=J.mat.kind==='board'; if(!m||stale) return say('Work out the cuts again first, since something has changed.'); const add=[];
+  r.layouts.forEach(L=>{const s=m.stock[J.stock[L.sheet].row];if(s&&s.qty!=null)s.qty=Math.max(0,s.qty-L.times);C.keepers(L,line).forEach(o=>{for(let i=0;i<L.times;i++)add.push({w:Math.floor(o.w/3175)*3175,h:line?null:Math.floor(o.h/3175)*3175,qty:1,price:null,left:true})})});
+  m.stock=m.stock.filter(s=>!(s.left&&s.qty===0)); for(const a of add){const e=m.stock.find(s=>s.left&&s.w===a.w&&s.h===a.h);if(e)e.qty++;else m.stock.push(a)} const got=new Set(J.parts.map(p=>p.row)),miss=new Map(r.missing.map(x=>[J.parts[x.part].row,x.qty])); st.parts=st.parts.map((p,i)=>got.has(i)?miss.has(i)?{...p,qty:miss.get(i)}:null:p).filter(Boolean); if(!st.parts.length)st.parts.push(blank());
+  raw={};drawIn();touch();save();say(`${add.length?plural(add.length,'leftover')+' added to '+(m.name||'the material')+'.':'No leftovers were big enough to keep.'} The parts you cut are off the list.`) }
+const blank=()=>({id:nid(),name:'',w:null,h:null,qty:1,mat:st.parts.length?st.parts[st.parts.length-1].mat:st.mats[0].id,turn:false});
+function pasteBox(){ dlg(`<h2>Paste from a spreadsheet</h2><p>Copy the cells and paste them here. Use the order name, length, width, how many. If your columns are in another order, include the heading row.</p>${st.mats.length>1?`<p><label>Material <select id="pm">${st.mats.map(m=>`<option value="${m.id}">${esc(m.name||'Unnamed')}</option>`).join('')}</select></label></p>`:''}<textarea id="pt" aria-label="Parts" placeholder="Side&#9;34 1/2&#9;23 1/4&#9;2"></textarea><p id="pe" class="err" role="status"></p><div class="row"><button class="main" data-act="addlist">Add these parts</button><button class="sec" data-close>Cancel</button></div>`);$('#pt').focus() }
+function addList(text,mid){ const m=mat(mid),r=C.parseList(text,st.unit,m.kind==='board'); if(!r.rows.length) return r; const by=new Map(st.mats.map(x=>[x.name.trim().toLowerCase(),x.id])); st.parts=st.parts.filter(p=>p.name||p.w||p.h);
+  r.rows.forEach(x=>st.parts.push({id:nid(),name:x.name,w:x.w,h:x.h,qty:x.qty,mat:by.get(x.mat.trim().toLowerCase())||m.id,turn:!!x.turn})); raw={};drawIn();touch(); return r }
+
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset; if(d.txt){setPath(d.txt,t.value);touch();if(d.txt[0]==='m')$$('[data-pmat]').forEach(s=>[...s.options].forEach((o,i)=>o.textContent=st.mats[i].name||'Unnamed'))}
+  else if(t.id==='job'){st.name=t.value;if(R)R.name=t.value;save()}
+  else if(d.len||d.num){const k=d.len||d.num,s=t.value.trim(),opt=/^s\..*(qty|price)$/.test(k)||k==='trim'||k==='kerf'; let v,ok=true; if(!s){v=k==='trim'||k==='kerf'?0:null}else if(d.len){v=/^0+(\.0*)?$/.test(s)&&opt?0:C.parseLen(s,st.unit);ok=v!=null}else if(/price$/.test(k)){v=+s.replace(/[$,]/g,'');ok=v>=0}else{v=/^\d+$/.test(s)?+s:NaN;ok=v>=(opt?0:1)&&v<=9999}
+    if(ok){delete raw[k];setPath(k,v)}else{raw[k]=t.value;setPath(k,k==='trim'||k==='kerf'?0:null)} t.classList.toggle('bad',!ok&&document.activeElement!==t); t._ok=ok; if(ok&&!Object.keys(raw).length)$('#msg').textContent='';touch()}});
+document.addEventListener('focusout',e=>{const t=e.target,d=t.dataset||{};const k=d.len||d.num;if(k){const b=k in raw;t.classList.toggle('bad',b);if(b)t.setAttribute('aria-invalid','true');else t.removeAttribute('aria-invalid');if(b)$('#msg').textContent=d.len?`“${raw[k]}” isn’t a measurement. Try 23 1/4, 23.25 or 590 mm.`:'Use a whole number here.'}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset; if(d.turn){st.parts[d.turn].turn=t.checked;touch()} else if(d.pmat){st.parts[d.pmat].mat=+t.value;drawIn();touch()} else if(t.tagName==='SELECT'&&d.kind){st.mats[d.kind].kind=t.value;raw={};drawIn();touch()}
+  else if(t.id==='file'&&t.files[0]){const f=t.files[0];t.value='';f.text().then(x=>{const o=load(JSON.parse(x));st=o;raw={};R=null;stale=false;save();$('#job').value=st.name;drawIn();$('#out').innerHTML='';if(!problems())run()}).catch(()=>say('That file isn’t a job saved from Fewer Sheets.'))}});
+document.addEventListener('paste',e=>{const t=e.target,x=e.clipboardData&&e.clipboardData.getData('text'); if(!x||!/[\t\n]/.test(x.trim())||!t.closest||!t.closest('#in')||!/^p\./.test(t.dataset.txt||t.dataset.len||t.dataset.num||'')) return; e.preventDefault(); const i=+(t.dataset.txt||t.dataset.len||t.dataset.num).split('.')[1],r=addList(x,st.parts[i].mat); if(r.bad.length||!r.rows.length)say(r.rows.length?`Added ${plural(r.rows.length,'part')}. ${r.bad.length===1?'Line':'Lines'} ${r.bad.join(', ')} could not be read and ${r.bad.length===1?'was':'were'} left out.`:'None of that could be read as parts. Use the order name, length, width, how many.')});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const d=e.target.dataset||{},k=d.txt||d.len||d.num;if(!k||k[0]!=='p')return;e.preventDefault();const i=+k.split('.')[1],n=i+1;if(n>=st.parts.length){st.parts.push(blank());drawIn();save()}const el=$(`[data-txt="p.${n}.name"]`);if(el)el.focus()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,re=()=>{raw={};drawIn();touch()}; if('close' in d)return $('#dlg').close();
+  if(d.unit){st.unit=d.unit;raw={};drawIn();save();if(R){R.unit=d.unit;drawOut();if(stale){$('#res').classList.add('stale');$('#staleNote').hidden=false}}} else if(d.style){st.style=d.style;drawIn();touch()}
+  else if(d.addstock){st.mats[d.addstock].stock.push({w:null,h:null,qty:null,price:null});re();$(`[data-len="s.${d.addstock}.${st.mats[d.addstock].stock.length-1}.w"]`).focus()} else if(d.addleft){st.mats[d.addleft].stock.push({w:null,h:null,qty:1,price:null,left:true});re();$(`[data-len="s.${d.addleft}.${st.mats[d.addleft].stock.length-1}.w"]`).focus()}
+  else if(d.delstock){const [a,i]=d.delstock.split('.');st.mats[a].stock.splice(i,1);re()} else if(d.delpart){st.parts.splice(d.delpart,1);if(!st.parts.length)st.parts.push(blank());re()}
+  else if(d.delmat){const m=st.mats[d.delmat],n=st.parts.filter(p=>p.mat===m.id&&p.w).length;const go=()=>{st.mats.splice(d.delmat,1);st.parts=st.parts.filter(p=>p.mat!==m.id);if(!st.parts.length)st.parts.push(blank());re()};if(!n)go();else{dlg(`<h2>Remove ${esc(m.name||'this material')}?</h2><p>${plural(n,'part')} cut from it will be removed too.</p><div class="row"><button class="main" id="yes">Remove</button><button class="sec" data-close>Keep it</button></div>`);$('#yes').onclick=()=>{$('#dlg').close();go()}}}
+  else if(d.dxf){const [j,q]=d.dxf.split('.');give([C.dxf(R.js[j],R.res[j].layouts[q],R.unit)],fileName(`${R.js[j].mat.name||'Material'} layout ${+q+1} (make ${R.res[j].layouts[q].times})`)+'.dxf','application/dxf')} else if(d.done)done(+d.done)
+  else switch(d.act){case'run':run();break;case'more':if(stale)run();else run(true);break;case'addpart':st.parts.push(blank());drawIn();save();$(`[data-txt="p.${st.parts.length-1}.name"]`).focus();break;
+    case'addmat':st.mats.push({id:nid(),name:'',kind:'sheet',stock:[{w:null,h:null,qty:null,price:null}]});re();$(`[data-txt="m.${st.mats.length-1}.name"]`).focus();break;case'paste':pasteBox();break;
+    case'addlist':{const r=addList($('#pt').value,$('#pm')?+$('#pm').value:st.mats[0].id);if(!r.rows.length)$('#pe').textContent='None of that could be read as parts. Use the order name, length, width, how many, or include the heading row.';else if(r.bad.length)say(`Added ${plural(r.rows.length,'part')}. ${r.bad.length===1?'Line':'Lines'} ${r.bad.join(', ')} could not be read and ${r.bad.length===1?'was':'were'} left out.`);else $('#dlg').close();break}
+    case'print':printCuts();break;case'labels':dlg('<h2>Which label sheets do you have?</h2><div class="row"><button class="sec" data-act="lab5160">US letter, 30 a page (Avery 5160 size)</button><button class="sec" data-act="lab7160">A4, 21 a page (Avery L7160 size)</button></div><p style="margin-top:14px">In the print window, set the scale to 100%.</p><div class="row"><button class="ln" data-close>Cancel</button></div>');break;case'lab5160':case'lab7160':$('#dlg').close();printLabels(d.act==='lab7160');break;case'dxf':dxfAll();break;case'csv':csvAll();break;
+    case'save':give([JSON.stringify(st,null,1)],fileName(st.name)+'.job.json','application/json');break;case'open':$('#file').click();break;
+    case'new':dlg('<h2>Start a new job?</h2><p>This clears the parts list. Your materials and leftovers stay. Save this job first if you want it back later.</p><div class="row"><button class="main" id="yes">Start a new job</button><button class="sec" data-close>Cancel</button></div>');$('#yes').onclick=()=>{$('#dlg').close();if(busy){busy.cancel();busy=null}st.parts=[];st.name='';st.parts.push(blank());raw={};R=null;stale=false;save();$('#job').value='';drawIn();$('#out').innerHTML='<p class="hint">Add the parts for this job, then press “Work out the cuts”.</p>';$('[data-txt="p.0.name"]').focus()}} });
+$('#top').innerHTML=`<h1>Fewer Sheets</h1><input id="job" aria-label="Job name" placeholder="Job name" value="${esc(st.name)}"><div class="r"><button data-act="new">New job</button><button data-act="open">Open</button><button data-act="save">Save</button></div>`;
+self.FSApp={unlock(){if(FULL)return;FULL=true;drawIn();if(R){const s=stale;drawOut();if(s){$('#res').classList.add('stale');$('#staleNote').hidden=false}}$('#msg').textContent=''},say,get st(){return st},get R(){return R},run,draw}; drawIn(); if(!problems()) run(false,true);
+})();
+</script><script>FSStart()</script></body></html>
